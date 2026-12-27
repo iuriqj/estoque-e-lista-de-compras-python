@@ -22,6 +22,17 @@ class Pedido:
 def limpa_tela(): #Função para limpar a tela
     os.system('cls' if os.name == 'nt' else 'clear') #cls se for Windows e clear para Linux/MAC
 
+# Retorna a posição (índice) do produto no estoque, ou -1 se não encontrar
+def localiza(estoque: list[Produto], nome: str, marca: str) -> int:
+    nome_busca = nome.strip().lower()
+    marca_busca = marca.strip().lower()
+
+    for i, produto in enumerate(estoque):
+        if produto.nome.lower() == nome_busca and produto.marca.lower() == marca_busca:
+            return i
+
+    return -1
+
 #Funções auxiliares da função cadastrar
 #Garante que as quantidades de produtos por fardos e o número de fardos seja positivo
 def quantidade(mensagem: str) -> int:
@@ -68,6 +79,16 @@ def cadastrar(estoque: list[Produto]):
 
     nome = frases("\n\tInforme o nome do produto: ")
     marca = frases("\n\tInforme a marca do produto: ")
+
+    # Verifica se já existe o produto com a marca dita no estoque
+    ps = localiza(estoque, nome, marca)
+
+    if ps != -1:
+        print(f"\n\tErro: '{nome}' ({marca}) já está cadastrado na posição [{pos}].")
+        input("\n\tPressione Enter para retornar ao menu.")
+
+        return
+
     qnt_fardo = quantidade("\n\tInforme a quantidade por fardo do produto: ")
     fardos = quantidade("\n\tInforme a quantidade de fardos recebidos: ")
     preco = valor("\n\tInforme o preço do produto: R$ ")
